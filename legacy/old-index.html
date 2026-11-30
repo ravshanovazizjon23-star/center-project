@@ -1,0 +1,567 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARS SPACE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#ff7028;--accent2:#ff9a3c}
+*{box-sizing:border-box}
+body{font-family:Inter,sans-serif;background:#080b12;color:#fff}
+.orange{color:#ff7028}
+.panel{background:#111722;border:1px solid #222b39}
+button{transition:.2s}
+button:hover{transform:translateY(-1px)}
+.nav:hover,.nav.active{background:#ff7028;color:white}
+input,textarea,select{color:white}
+input:focus,textarea:focus{outline:none;border-color:#ff7028!important}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="loginPage" class="min-h-screen flex items-center justify-center p-5">
+<div class="w-full max-w-md">
+  <div class="text-center mb-8">
+    <div data-brand-logo class="mx-auto w-20 h-20 bg-orange-500 rounded-3xl flex items-center justify-center text-4xl font-black overflow-hidden">M</div>
+    <h1 data-brand-name class="text-4xl font-black mt-5">MARS SPACE</h1>
+    <p data-brand-tagline class="text-gray-500 mt-2">Kelajak sari bilim bilan</p>
+  </div>
+
+  <div class="panel rounded-3xl p-7">
+    <h2 class="text-2xl font-bold">Platformaga kirish</h2>
+    <p class="text-gray-500 text-sm mt-2 mb-6">ID va parolingizni kiriting</p>
+
+    <form id="loginForm" class="space-y-4">
+      <input id="loginId" placeholder="ID raqam" class="w-full p-4 rounded-xl bg-[#080b12] border border-gray-700">
+      <input id="loginPassword" type="password" placeholder="Parol" class="w-full p-4 rounded-xl bg-[#080b12] border border-gray-700">
+      <button class="w-full bg-orange-500 hover:bg-orange-600 p-4 rounded-xl font-bold">Kirish →</button>
+      <p id="loginError" class="text-red-400 text-sm text-center"></p>
+    </form>
+
+    <div class="mt-6 p-4 rounded-xl bg-[#080b12] text-gray-400 text-xs leading-6">
+      <b class="text-white">Demo akkauntlar:</b><br>
+      O‘quvchi: 1001 / mars123<br>
+      O‘qituvchi: 9001 / teacher123<br>
+      <b class="text-orange-400">Admin: 9999 / admin123</b>
+    </div>
+  </div>
+  <p class="text-center text-gray-600 text-xs mt-6">MARS SPACE EDUCATION</p>
+</div>
+</section>
+
+<!-- APPLICATION -->
+<div id="app" class="hidden min-h-screen">
+
+<div class="flex min-h-screen">
+
+<!-- SIDEBAR -->
+<aside class="hidden md:flex w-64 bg-[#0d121b] border-r border-gray-800 p-5 flex-col">
+  <div class="flex items-center gap-3 mb-9">
+    <div data-brand-logo class="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center text-xl font-black overflow-hidden">M</div>
+    <div>
+      <h1 data-brand-name class="font-black">MARS SPACE</h1>
+      <p class="text-xs text-gray-500">Education platform</p>
+    </div>
+  </div>
+
+  <div id="menu" class="space-y-2"></div>
+
+  <div class="mt-auto panel rounded-2xl p-4">
+    <div class="flex gap-3 items-center">
+      <div id="sideAvatar" class="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center font-bold">M</div>
+      <div>
+        <p id="sideName" class="font-bold text-sm"></p>
+        <p id="sideRole" class="text-orange-400 text-xs"></p>
+      </div>
+    </div>
+    <button onclick="logout()" class="w-full mt-4 bg-red-500/10 text-red-400 p-3 rounded-xl text-sm">Chiqish ↗</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 min-w-0 p-5 md:p-8">
+  <header class="flex justify-between items-center mb-8">
+    <div>
+      <p id="date" class="text-gray-500 text-sm"></p>
+      <h2 id="pageTitle" class="text-2xl md:text-3xl font-black mt-1">Dashboard</h2>
+    </div>
+    <div class="flex items-center gap-3">
+      <div id="roleBadge" class="text-orange-400 bg-orange-500/10 rounded-xl p-3 text-sm font-bold"></div>
+      <div id="topAvatar" class="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center font-bold"></div>
+    </div>
+  </header>
+
+  <div id="mobileMenu" class="md:hidden mb-5"></div>
+
+  <div id="content" class="space-y-5"></div>
+</main>
+</div>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+
+<!-- FULL SCREEN TOPIC VIEW / EDITOR -->
+<div id="topicScreen" class="hidden fixed inset-0 z-[100] bg-[#080b12] overflow-y-auto">
+
+  <!-- TOP NAV -->
+  <header class="sticky top-0 z-10 bg-[#0d121b] border-b border-gray-800 px-5 py-4 flex items-center justify-between">
+    <button onclick="closeTopic()" class="text-gray-400 hover:text-white">← Orqaga</button>
+    <div data-brand-name class="font-black">MARS SPACE</div>
+    <span class="text-orange-400 text-xs">DARS</span>
+  </header>
+
+  <!-- READ MODE -->
+  <div id="topicRead" class="max-w-5xl mx-auto px-5 md:px-10 py-10 md:py-16">
+    <p id="readCategory" class="orange font-bold text-sm tracking-widest"></p>
+    <h1 id="readTitle" class="text-3xl md:text-5xl font-black mt-4 leading-tight"></h1>
+    <div class="w-20 h-1 bg-orange-500 rounded-full mt-6"></div>
+    <article id="readText" class="mt-10 text-gray-300 text-lg leading-8 whitespace-pre-wrap"></article>
+
+    <div class="mt-12 border-t border-gray-800 pt-6 flex justify-between">
+      <button onclick="closeTopic()" class="panel rounded-xl px-5 py-3">← Mavzularga qaytish</button>
+      <button onclick="editCurrentTopic()" id="editTopicButton" class="bg-orange-500 rounded-xl px-5 py-3 font-bold">✏️ Tahrirlash</button>
+    </div>
+  </div>
+
+  <!-- EDIT MODE -->
+  <div id="topicEdit" class="hidden max-w-5xl mx-auto px-5 md:px-10 py-8 md:py-12">
+    <p class="orange text-sm font-bold tracking-widest">MARS SPACE · MAVZU MUHARRIRI</p>
+    <h1 class="text-3xl md:text-4xl font-black mt-3">Mavzu yaratish</h1>
+    <p class="text-gray-500 mt-2">Dars mavzusini to‘liq yozib, saqlang.</p>
+
+    <div class="mt-8 space-y-5">
+      <div>
+        <label class="text-gray-400 text-sm block mb-2">Mavzu nomi</label>
+        <input id="editTitle" class="w-full p-4 rounded-xl bg-[#111722] border border-gray-700" placeholder="Masalan: HTML asoslari">
+      </div>
+
+      <div>
+        <label class="text-gray-400 text-sm block mb-2">Kurs / kategoriya</label>
+        <input id="editCategory" class="w-full p-4 rounded-xl bg-[#111722] border border-gray-700" placeholder="Masalan: Frontend">
+      </div>
+
+      <div>
+        <label class="text-gray-400 text-sm block mb-2">Dars matni</label>
+        <textarea id="editText" rows="16" class="w-full p-5 rounded-xl bg-[#111722] border border-gray-700 leading-7" placeholder="Dars matnini shu yerga yozing..."></textarea>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button onclick="saveTopic()" class="bg-orange-500 hover:bg-orange-600 px-6 py-4 rounded-xl font-bold">💾 Mavzuni saqlash</button>
+        <button onclick="closeTopic()" class="panel px-6 py-4 rounded-xl">Bekor qilish</button>
+      </div>
+      <p id="saveMessage" class="text-green-400 text-sm"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const accounts={
+  "1001":{password:"mars123",role:"student",name:"Aziz",group:"Frontend Beginner",coins:1250,xp:840,level:4,status:"active"},
+  "9001":{password:"teacher123",role:"teacher",name:"Ustoz",group:"Frontend",coins:0,xp:0,level:0,status:"active"},
+  "9999":{password:"admin123",role:"admin",name:"Administrator",group:"Boshqaruv",coins:0,xp:0,level:0,status:"active"}
+};
+
+let user=null;
+let page="dashboard";
+let editingTopicId=null;
+
+const studentMenu=[
+ ["dashboard","🏠","Dashboard"],
+ ["courses","📚","Kurslarim"],
+ ["games","🎮","O‘yinlar"],
+ ["exercises","🧩","Mashqlar"],
+ ["coins","🪙","Coinlar"],
+ ["results","📊","Natijalar"],
+ ["profile","👤","Profil"]
+];
+
+const teacherMenu=[
+ ["dashboard","🏠","Dashboard"],
+ ["attendance","📅","Davomat"],
+ ["lessons","📚","Darslar"],
+ ["topics","📝","Mavzular"],
+ ["students","👨‍🎓","O‘quvchilar"],
+ ["results","📊","Natijalar"],
+ ["profile","👤","Profil"]
+];
+
+const defaultTopics=[
+ {id:1,title:"HTML nima?",category:"HTML asoslari",text:"HTML — web sahifalarning tuzilishini yaratish uchun ishlatiladigan markup til.\n\nHTML yordamida sarlavha, matn, rasm, havola va boshqa elementlar joylashtiriladi.\n\nHTML hujjat odatda html, head va body qismlaridan tashkil topadi."},
+ {id:2,title:"HTML teglar",category:"HTML asoslari",text:"HTML teglar web sahifadagi elementlarni belgilaydi.\n\n<h1> — katta sarlavha.\n<p> — matn paragrafi.\n<a> — havola.\n<img> — rasm.\n<button> — tugma.\n\nTeglar yordamida web sahifaning tarkibi yaratiladi."},
+ {id:3,title:"CSS ranglar",category:"CSS asoslari",text:"CSS yordamida web sahifaga dizayn beriladi.\n\ncolor — matn rangi.\nbackground — fon.\nfont-size — matn o‘lchami.\nborder — chegara.\n\nCSS web sahifani chiroyli va tartibli qilish uchun ishlatiladi."},
+ {id:4,title:"CSS Flexbox",category:"CSS asoslari",text:"Flexbox elementlarni qator yoki ustun bo‘yicha joylashtirish uchun ishlatiladi.\n\n display:flex;\n justify-content:center;\n align-items:center;\n gap:20px;\n\nFlexbox yordamida elementlar orasidagi masofa va joylashuvni boshqarish mumkin."},
+ {id:5,title:"JavaScript variables",category:"JavaScript",text:"JavaScript o‘zgaruvchilar ma’lumot saqlaydi.\n\nlet — qiymati o‘zgarishi mumkin.\nconst — qayta qiymat berilmaydi.\n\nMasalan:\nlet name = 'Aziz';\nconst age = 14;\n\nO‘zgaruvchilar dasturda ma’lumotlarni boshqarish uchun ishlatiladi."}
+];
+
+function getTopics(){
+ return JSON.parse(localStorage.getItem("mars_topics")||"null")||defaultTopics;
+}
+function setTopics(t){
+ localStorage.setItem("mars_topics",JSON.stringify(t));
+}
+function getAttendance(){
+ return JSON.parse(localStorage.getItem("mars_attendance")||"{}");
+}
+function setAttendance(a){
+ localStorage.setItem("mars_attendance",JSON.stringify(a));
+}
+
+document.getElementById("date").textContent=new Date().toLocaleDateString("uz-UZ",{
+ weekday:"long",year:"numeric",month:"long",day:"numeric"
+});
+
+function doLogin(id,pass){
+ const stored=window.MarsStore?MarsStore.findLogin(id,pass):null;
+ const fallback=(!stored&&accounts[id]&&accounts[id].password===pass)?{...accounts[id],id}:stored;
+ if(!fallback){
+  document.getElementById("loginError").textContent="ID yoki parol noto‘g‘ri!";
+  return false;
+ }
+ if(fallback.status&&fallback.status!=="active"){
+  document.getElementById("loginError").textContent="Bu akkaunt bloklangan!";
+  return false;
+ }
+ user={...fallback,id};
+ if(window.MarsStore)MarsStore.touchUser(id);
+ sessionStorage.setItem("mars_user_id",id);
+ document.getElementById("loginPage").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("loginError").textContent="";
+ startApp();
+ return true;
+}
+
+document.getElementById("loginForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ doLogin(
+  document.getElementById("loginId").value.trim(),
+  document.getElementById("loginPassword").value
+ );
+});
+
+function startApp(){
+ const roleLabels={student:"O‘QUVCHI",teacher:"O‘QITUVCHI",admin:"ADMIN"};
+ const roleBadges={student:"🎓 O‘quvchi",teacher:"👨‍🏫 O‘qituvchi",admin:"🛡️ Administrator"};
+ document.getElementById("sideName").textContent=user.name;
+ document.getElementById("sideRole").textContent=roleLabels[user.role]||user.role.toUpperCase();
+ document.getElementById("sideAvatar").textContent=user.name[0];
+ document.getElementById("topAvatar").textContent=user.name[0];
+ document.getElementById("roleBadge").textContent=roleBadges[user.role]||user.role;
+ if(window.applyBranding)window.applyBranding();
+ renderMenu();
+ renderPage(user.role==="admin"?"admin-dashboard":"dashboard");
+}
+
+function renderMenu(){
+ const items=user.role==="student"?studentMenu:user.role==="admin"?Admin.menu:teacherMenu;
+ document.getElementById("menu").innerHTML=items.map(i=>`
+  <button onclick="${i[0]==='logout'?'logout()':`renderPage('${i[0]}')`}" class="nav w-full text-left p-3 rounded-xl flex items-center gap-3 text-gray-400 ${page===i[0]?'active':''}">
+   <span>${i[1]}</span><span class="text-sm">${i[2]}</span>
+  </button>`).join("");
+ if(user.role==="admin"&&window.Admin)Admin.renderMobileMenu();
+ else document.getElementById("mobileMenu").innerHTML="";
+}
+
+function stat(title,value,emoji,desc=""){
+ return `<div class="panel rounded-2xl p-5">
+  <div class="flex justify-between"><p class="text-gray-400 text-sm">${title}</p><span>${emoji}</span></div>
+  <h3 class="text-3xl font-black mt-4">${value}</h3><p class="text-gray-500 text-xs mt-2">${desc}</p>
+ </div>`;
+}
+
+function quick(icon,title,p){
+ return `<button onclick="renderPage('${p}')" class="panel p-5 rounded-xl text-left hover:border-orange-500">
+ <div class="text-3xl">${icon}</div><p class="font-bold mt-3">${title}</p><p class="text-gray-500 text-xs mt-2">Ochish →</p></button>`;
+}
+
+function renderPage(p){
+ if(p==="logout"){logout();return;}
+ page=p;
+ renderMenu();
+ const names={dashboard:"Dashboard",courses:"Kurslarim",games:"O‘yinlar",exercises:"Mashqlar",coins:"Coinlar",results:"Natijalar",profile:"Profil",attendance:"Davomat",lessons:"Darslar",topics:"Mavzular",students:"O‘quvchilar",...(window.Admin?Admin.pageNames:{})};
+ document.getElementById("pageTitle").textContent=names[p]||p;
+ if(user.role==="admin"){Admin.render(p);return;}
+ if(user.role==="student")renderStudent(p);
+ else renderTeacher(p);
+}
+
+function renderStudent(p){
+ const c=document.getElementById("content");
+ if(p==="dashboard"){
+ c.innerHTML=`
+ <div class="rounded-3xl p-7 md:p-9 bg-gradient-to-r from-orange-600 to-orange-400">
+ <p class="text-white/80">Xush kelibsiz, ${user.name}!</p>
+ <h1 class="text-3xl md:text-4xl font-black mt-3">Bilim ol. Rivojlan. G‘alaba qil!</h1>
+ <p class="mt-3 text-white/80">Bugun yangi bilimlar sari yana bir qadam.</p>
+ <button onclick="renderPage('courses')" class="mt-6 bg-black/20 rounded-xl px-5 py-3 font-bold">Kurslarni ko‘rish →</button>
+ </div>
+ <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+ ${stat("Coinlar",user.coins+" 🪙","💰","To‘plangan coin")}
+ ${stat("XP",user.xp+" XP","⚡","Tajriba")}
+ ${stat("Daraja","Level "+user.level,"🏆","Hozirgi level")}
+ ${stat("Kurslar","2 ta","📚","Faol kurslar")}
+ </div>
+ <div class="panel p-6 rounded-2xl">
+ <h3 class="text-xl font-bold mb-4">Tezkor kirish</h3>
+ <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+ ${quick("📚","Kurslarim","courses")}${quick("🎮","O‘yinlar","games")}${quick("🧩","Mashqlar","exercises")}${quick("🪙","Coinlar","coins")}
+ </div></div>`;
+ }
+ else if(p==="courses"){
+ c.innerHTML=`<div class="grid md:grid-cols-2 gap-5">
+ ${course("💻","Frontend dasturlash","HTML, CSS, JavaScript","65%")}
+ ${course("🐍","Python dasturlash","Python boshlang‘ich","30%")}
+ ${course("🎨","UI/UX Design","Interfeys va dizayn","10%")}
+ ${course("🤖","Robototexnika","Robotlar va texnologiya","0%")}
+ </div>`;
+ }
+ else if(p==="games"){
+ c.innerHTML=`<div class="grid md:grid-cols-3 gap-5">
+ ${game("🧠","Bilimlar jangi","Savollar bilan bilimingni sinab ko‘r")}
+ ${game("⚡","Tezkor matematika","Matematik misollarni yech")}
+ ${game("🔤","Code Quiz","Dasturlash savollari")}
+ ${game("🚀","Space Mission","Kosmik topshiriqlar")}
+ ${game("🧩","Logic Puzzle","Mantiqiy jumboqlar")}
+ ${game("🎯","Daily Challenge","Kunlik vazifalar")}
+ </div>`;
+ }
+ else if(p==="exercises"){
+ c.innerHTML=`<div class="grid md:grid-cols-2 gap-5">
+ ${exercise("HTML","HTML teglar","12 ta mashq")}
+ ${exercise("CSS","CSS dizayn","15 ta mashq")}
+ ${exercise("JavaScript","JS asoslari","20 ta mashq")}
+ ${exercise("Python","Python boshlang‘ich","10 ta mashq")}
+ </div>`;
+ }
+ else if(p==="coins"){
+ c.innerHTML=`<div class="bg-gradient-to-r from-yellow-600 to-orange-500 rounded-3xl p-8">
+ <p class="text-white/80">Jami coinlaringiz</p><h1 class="text-6xl font-black mt-3">${user.coins} 🪙</h1>
+ <p class="mt-4">Mashq va o‘yinlardan coin to‘plang.</p></div>
+ <div class="grid md:grid-cols-3 gap-4">${stat("O‘yinlardan","+50","🎮","Bonus")}${stat("Mashqlardan","+100","🧩","Bonus")}${stat("Kunlik bonus","+20","🎁","Bonus")}</div>`;
+ }
+ else if(p==="results"){
+ c.innerHTML=`<div class="grid md:grid-cols-3 gap-4">${stat("Mashqlar","18","🧩")}${stat("Test natijalari","85%","📊")}${stat("Faollik","7 kun 🔥","🔥")}</div>
+ <div class="panel p-6 rounded-2xl"><h3 class="text-xl font-bold">Natijalar</h3><div class="mt-5 space-y-4">
+ ${result("HTML test","90%")}${result("CSS test","75%")}${result("Frontend challenge","85%")}
+ </div></div>`;
+ }
+ else if(p==="profile"){
+ c.innerHTML=`<div class="panel p-7 rounded-3xl"><div class="w-20 h-20 bg-orange-500 rounded-2xl flex items-center justify-center text-3xl font-black">${user.name[0]}</div>
+ <h2 class="text-2xl font-bold mt-5">${user.name}</h2><p class="text-gray-500 mt-2">ID: ${user.id}</p><p class="orange mt-2">${user.group}</p>
+ <div class="grid sm:grid-cols-3 gap-4 mt-7">${stat("Coin",user.coins,"🪙")}${stat("XP",user.xp,"⚡")}${stat("Level",user.level,"🏆")}</div></div>`;
+ }
+}
+
+function course(icon,title,desc,progress){
+ return `<div class="panel p-6 rounded-2xl"><div class="text-4xl">${icon}</div><h3 class="text-xl font-bold mt-4">${title}</h3><p class="text-gray-500 mt-2">${desc}</p>
+ <div class="flex justify-between text-xs mt-5"><span>Progress</span><span>${progress}</span></div>
+ <div class="h-2 bg-gray-800 rounded-full mt-2"><div class="h-2 bg-orange-500 rounded-full" style="width:${progress}"></div></div>
+ <button onclick="alert('Kurs demo holatida')" class="bg-orange-500 p-3 rounded-xl w-full mt-5 font-bold">Kursga kirish →</button></div>`;
+}
+function game(icon,title,desc){
+ return `<div class="panel p-6 rounded-2xl"><div class="text-4xl">${icon}</div><h3 class="font-bold text-xl mt-4">${title}</h3><p class="text-gray-500 mt-2">${desc}</p><button onclick="alert('O‘yin demo holatida')" class="mt-5 bg-orange-500 p-3 rounded-xl w-full font-bold">O‘ynash →</button></div>`;
+}
+function exercise(title,desc,count){
+ return `<div class="panel p-6 rounded-2xl"><h3 class="text-xl font-bold">${title}</h3><p class="text-gray-400 mt-2">${desc}</p><p class="text-gray-500 text-sm mt-2">${count}</p><button onclick="alert('Mashq demo holatida')" class="bg-orange-500 p-3 rounded-xl w-full mt-5 font-bold">Boshlash →</button></div>`;
+}
+function result(name,val){
+ return `<div class="flex justify-between border-b border-gray-800 pb-3"><span>${name}</span><span class="text-orange-400">${val}</span></div>`;
+}
+
+
+// TEACHER
+function renderTeacher(p){
+ const c=document.getElementById("content");
+ if(p==="dashboard"){
+ c.innerHTML=`
+ <div class="rounded-3xl p-8 bg-gradient-to-r from-orange-600 to-orange-400">
+ <p class="text-white/80">O‘qituvchi kabineti</p><h1 class="text-3xl font-black mt-3">Xush kelibsiz, ${user.name}!</h1>
+ <p class="mt-3 text-white/80">O‘quvchilar, darslar va mavzularni boshqaring.</p>
+ </div>
+ <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+ ${stat("O‘quvchilar","24","👨‍🎓","Jami")}${stat("Bugungi davomat","21 / 24","📅","Demo")}${stat("Darslar","12","📚","Darslar")}${stat("Mavzular",getTopics().length,"📝","Yaratilgan")}
+ </div>
+ <div class="panel rounded-2xl p-6"><h3 class="font-bold text-xl mb-4">Tezkor boshqaruv</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+ ${quick("📅","Davomat","attendance")}${quick("📚","Darslar","lessons")}${quick("📝","Mavzular","topics")}${quick("👨‍🎓","O‘quvchilar","students")}
+ </div></div>`;
+ }
+ else if(p==="attendance"){
+ let names=["Aziz Ravshanov","Sardor Karimov","Jasur Aliyev","Madina Sobirova","Shahzoda Akbarova","Diyorbek Hasanov"];
+ let att=getAttendance();
+ c.innerHTML=`<div class="panel rounded-2xl p-5">
+ <h3 class="text-xl font-bold">Davomat</h3><p class="text-gray-500 mt-2">O‘quvchilarning kelgan-kelmaganini belgilang.</p>
+ <input type="date" id="attDate" class="bg-[#080b12] border border-gray-700 p-3 rounded-xl mt-4">
+ </div><div class="panel rounded-2xl overflow-hidden">
+ ${names.map((n,i)=>`<div class="flex flex-wrap justify-between items-center gap-3 border-b border-gray-800 p-4">
+ <span>${n}</span><div class="flex gap-2">
+ <button onclick="markAttendance('${i}','present',this)" class="px-3 py-2 rounded-lg text-sm bg-green-500/10 text-green-400">✓ Keldi</button>
+ <button onclick="markAttendance('${i}','absent',this)" class="px-3 py-2 rounded-lg text-sm bg-red-500/10 text-red-400">✕ Kelmagan</button>
+ </div></div>`).join("")}
+ </div><button onclick="saveAttendance()" class="bg-orange-500 p-4 rounded-xl font-bold">Davomatni saqlash</button>
+ <p id="attMsg" class="text-green-400 text-sm"></p>`;
+ }
+ else if(p==="lessons"){
+ c.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-3"><h3 class="text-xl font-bold">Darslar</h3><button onclick="newLesson()" class="bg-orange-500 px-4 py-3 rounded-xl font-bold">+ Dars yaratish</button></div>
+ <div class="grid md:grid-cols-2 gap-4">${lesson("01","HTML asoslari","HTML tuzilishi")}${lesson("02","CSS asoslari","CSS selektorlar")}${lesson("03","Flexbox","Flexbox layout")}${lesson("04","JavaScript","JS boshlanishi")}</div>`;
+ }
+ else if(p==="topics"){
+ const topics=getTopics();
+ c.innerHTML=`<div class="flex flex-wrap justify-between items-center gap-3">
+ <div><h3 class="text-xl font-bold">Dars mavzulari</h3><p class="text-gray-500 text-sm mt-1">Mavzuni ochish uchun ustiga bosing.</p></div>
+ <button onclick="newTopic()" class="bg-orange-500 px-5 py-3 rounded-xl font-bold">＋ Yangi mavzu</button>
+ </div>
+ <div class="space-y-2" id="topicList">
+ ${topics.map(t=>`<button onclick="viewTopic(${t.id})" class="panel w-full rounded-xl p-4 flex items-center justify-between text-left hover:border-orange-500">
+ <div><p class="font-semibold">${escapeHTML(t.title)}</p><p class="text-gray-500 text-xs mt-1">${escapeHTML(t.category)}</p></div><span class="orange">→</span>
+ </button>`).join("")}
+ </div>`;
+ }
+ else if(p==="students"){
+ let names=["Aziz Ravshanov","Sardor Karimov","Jasur Aliyev","Madina Sobirova","Shahzoda Akbarova","Diyorbek Hasanov"];
+ c.innerHTML=`<div class="panel p-6 rounded-2xl"><h3 class="text-xl font-bold">O‘quvchilar</h3><input id="studentSearch" oninput="searchStudents()" placeholder="O‘quvchini qidirish..." class="w-full mt-4 p-3 rounded-xl bg-[#080b12] border border-gray-700">
+ <div id="studentList" class="mt-4 space-y-3">${names.map((n,i)=>`<div class="studentRow border-b border-gray-800 py-3 flex justify-between"><span>${n}</span><span class="text-gray-500 text-xs">ID: 100${i+1}</span></div>`).join("")}</div></div>`;
+ }
+ else if(p==="results"){
+ c.innerHTML=`<div class="grid md:grid-cols-3 gap-4">${stat("Guruh o‘rtacha","82%","📊")}${stat("Mashqlar","340","🧩")}${stat("Faol o‘quvchilar","21","⚡")}</div><div class="panel rounded-2xl p-6"><h3 class="font-bold text-xl">O‘quvchilar natijalari</h3><div class="mt-5 space-y-4">${result("Aziz Ravshanov","92%")}${result("Sardor Karimov","85%")}${result("Jasur Aliyev","78%")}${result("Madina Sobirova","95%")}</div></div>`;
+ }
+ else if(p==="profile"){
+ c.innerHTML=`<div class="panel p-7 rounded-3xl"><div class="w-20 h-20 rounded-2xl bg-orange-500 flex items-center justify-center text-3xl font-black">U</div><h2 class="text-2xl font-bold mt-5">${user.name}</h2><p class="text-gray-500 mt-2">O‘qituvchi ID: ${user.id}</p><p class="orange mt-2">Frontend o‘qituvchisi</p></div>`;
+ }
+}
+
+function lesson(id,title,desc){
+ return `<div class="panel rounded-2xl p-5"><span class="orange text-sm font-bold">DARS ${id}</span><h3 class="text-xl font-bold mt-2">${title}</h3><p class="text-gray-500 mt-2">${desc}</p><button onclick="alert('Dars demo holatida')" class="bg-orange-500 px-4 py-3 rounded-xl mt-5 font-bold">Darsni ochish →</button></div>`;
+}
+
+function newLesson(){
+ const title=prompt("Dars nomini yozing:");
+ if(title)alert("Dars yaratildi (demo): "+title);
+}
+
+function newTopic(){
+ editingTopicId=null;
+ document.getElementById("topicScreen").classList.remove("hidden");
+ document.getElementById("topicRead").classList.add("hidden");
+ document.getElementById("topicEdit").classList.remove("hidden");
+ document.getElementById("editTitle").value="";
+ document.getElementById("editCategory").value="";
+ document.getElementById("editText").value="";
+ document.getElementById("saveMessage").textContent="";
+ window.scrollTo(0,0);
+}
+
+function viewTopic(id){
+ const topic=getTopics().find(t=>t.id===id);
+ if(!topic)return;
+ editingTopicId=topic.id;
+ document.getElementById("topicScreen").classList.remove("hidden");
+ document.getElementById("topicRead").classList.remove("hidden");
+ document.getElementById("topicEdit").classList.add("hidden");
+ document.getElementById("readCategory").textContent=topic.category;
+ document.getElementById("readTitle").textContent=topic.title;
+ document.getElementById("readText").textContent=topic.text;
+ window.scrollTo(0,0);
+}
+
+function editCurrentTopic(){
+ const topic=getTopics().find(t=>t.id===editingTopicId);
+ if(!topic)return;
+ if(user.role==="admin"){
+  document.getElementById("topicScreen").classList.add("hidden");
+  adminOpenTopicEditor(topic.id);
+  return;
+ }
+ document.getElementById("topicRead").classList.add("hidden");
+ document.getElementById("topicEdit").classList.remove("hidden");
+ document.getElementById("editTitle").value=topic.title;
+ document.getElementById("editCategory").value=topic.category;
+ document.getElementById("editText").value=topic.text;
+}
+
+function saveTopic(){
+ const title=document.getElementById("editTitle").value.trim();
+ const category=document.getElementById("editCategory").value.trim();
+ const text=document.getElementById("editText").value.trim();
+ if(!title||!category||!text){
+  document.getElementById("saveMessage").textContent="Barcha maydonlarni to‘ldiring!";
+  return;
+ }
+ let topics=getTopics();
+ if(editingTopicId){
+  topics=topics.map(t=>t.id===editingTopicId?{...t,title,category,text}:t);
+ }else{
+  topics.push({id:Date.now(),title,category,text});
+ }
+ setTopics(topics);
+ document.getElementById("saveMessage").textContent="Mavzu saqlandi!";
+ setTimeout(()=>{
+  closeTopic();
+  renderPage("topics");
+ },500);
+}
+
+function closeTopic(){
+ document.getElementById("topicScreen").classList.add("hidden");
+ renderPage("topics");
+}
+
+function markAttendance(id,status,btn){
+ const row=btn.parentElement;
+ row.querySelectorAll("button").forEach(b=>b.classList.remove("ring-2","ring-white"));
+ btn.classList.add("ring-2","ring-white");
+ btn.dataset.status=status;
+}
+function saveAttendance(){
+ const date=document.getElementById("attDate").value||new Date().toISOString().slice(0,10);
+ const rows=document.querySelectorAll("#content .panel:nth-child(2)>div");
+ let data={};
+ rows.forEach((row,i)=>{
+  const chosen=row.querySelector("button[data-status]");
+  if(chosen)data[i]=chosen.dataset.status;
+ });
+ let all=getAttendance();
+ all[date]=data;
+ setAttendance(all);
+ document.getElementById("attMsg").textContent="Davomat saqlandi!";
+}
+
+function searchStudents(){
+ const v=document.getElementById("studentSearch").value.toLowerCase();
+ document.querySelectorAll(".studentRow").forEach(row=>{
+  row.style.display=row.textContent.toLowerCase().includes(v)?"flex":"none";
+ });
+}
+
+function escapeHTML(text){
+ return String(text).replace(/[&<>"']/g,m=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[m]));
+}
+
+function logout(){
+ user=null;
+ sessionStorage.removeItem("mars_user_id");
+ if(window.adminCloseModal)adminCloseModal();
+ document.getElementById("topicScreen").classList.add("hidden");
+ if(document.getElementById("adminTopicScreen"))document.getElementById("adminTopicScreen").classList.add("hidden");
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("loginPage").classList.remove("hidden");
+ document.getElementById("loginForm").reset();
+ document.getElementById("loginError").textContent="";
+}
+
+/* Session: login holati saqlanadi, yangi ma'lumotlar har kirishda store'dan o'qiladi */
+(function(){
+ const saved=sessionStorage.getItem("mars_user_id");
+ if(!saved||!window.MarsStore)return;
+ const rec=MarsStore.getUser(saved);
+ if(rec&&(!rec.status||rec.status==="active"))doLogin(saved,rec.password);
+})();
+</script>
+</body>
+</html>
