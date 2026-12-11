@@ -1,5 +1,6 @@
-export type Role = 'student' | 'teacher' | 'admin'
+﻿export type Role = 'student' | 'teacher' | 'admin' | 'parent'
 export type Status = 'active' | 'blocked'
+export type AttendanceStatus = 'present' | 'absent' | 'late'
 
 export interface Group {
   id: string
@@ -31,6 +32,18 @@ export interface User {
   achievements: string[]
   joinedAt: string
   lastActive: string
+  /** Parent akkauntlari uchun telefon raqami. */
+  phone?: string
+  /** Parent akkauntiga bog‘langan farzandlarning (o‘quvchi) ID lari. */
+  childIds?: string[]
+}
+
+export interface CourseMonthlyPlan {
+  id: string
+  month: string
+  title: string
+  lessons: string[]
+  note?: string
 }
 
 export interface Course {
@@ -40,6 +53,11 @@ export interface Course {
   category: string
   cover: string
   teacherId: string
+  groupIds: string[]
+  duration: string
+  lessonsCount: number
+  monthlyPlan: CourseMonthlyPlan[]
+  teacherInfo: string
   order: number
   active: boolean
 }
@@ -53,6 +71,10 @@ export interface Lesson {
   order: number
   locked: boolean
   active: boolean
+  date: string
+  startTime: string
+  endTime: string
+  topicTitle: string
 }
 
 export interface CodeBlock {
@@ -105,6 +127,46 @@ export interface Exercise {
   active: boolean
 }
 
+export type HomeworkWorkStatus = 'assigned' | 'submitted' | 'done' | 'not_done'
+
+export interface HomeworkQuestion {
+  id: string
+  question: string
+  options: string[]
+  answer: string
+}
+
+export interface Homework {
+  id: string
+  title: string
+  description: string
+  teacherId: string
+  targetType: 'student' | 'group'
+  targetId: string
+  studentIds: string[]
+  questions: HomeworkQuestion[]
+  dueDate: string
+  createdAt: string
+  active: boolean
+}
+
+export interface HomeworkSubmission {
+  id: string
+  homeworkId: string
+  studentId: string
+  status: HomeworkWorkStatus
+  answers: Record<string, string>
+  correct: number
+  total: number
+  percent: number
+  points: number | null
+  feedback: string
+  createdAt: string
+  submittedAt?: string
+  gradedAt?: string
+  gradedBy?: string
+}
+
 export interface Transaction {
   id: string
   userId: string
@@ -139,6 +201,98 @@ export interface AppNotification {
   date: string
   read: boolean
   userId?: string
+  audience?: 'all' | 'all_students' | 'all_teachers' | 'students_teachers' | 'group' | 'teacher' | 'student'
+  targetId?: string
+}
+
+export type Weekday = 'Dushanba' | 'Seshanba' | 'Chorshanba' | 'Payshanba' | 'Juma' | 'Shanba'
+
+export const WEEKDAYS: Weekday[] = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba']
+
+export interface ScheduleSlot {
+  id: string
+  groupId: string
+  teacherId: string
+  subject: string
+  day: Weekday
+  startTime: string
+  endTime: string
+  room?: string
+  note?: string
+  createdAt: string
+}
+
+export type ExamQuestionKind = 'single' | 'multi' | 'tf'
+
+export interface ExamQuestion {
+  id: string
+  question: string
+  kind: ExamQuestionKind
+  options: string[]
+  answer: string
+  answers?: string[]
+}
+
+export interface Exam {
+  id: string
+  title: string
+  description: string
+  teacherId: string
+  groupId: string
+  durationMinutes: number
+  questions: ExamQuestion[]
+  active: boolean
+  createdAt: string
+}
+
+export interface ExamSubmission {
+  id: string
+  examId: string
+  studentId: string
+  answers: Record<string, string | string[]>
+  correct: number
+  total: number
+  percent: number
+  score: number
+  startedAt: string
+  submittedAt: string
+}
+
+/** O‘quvchi tomonidan dars yakunlangach beriladigan feedback. */
+export interface StudentFeedback {
+  id: string
+  studentId: string
+  teacherId: string
+  courseId: string
+  lessonId: string
+  /** Dars sanasi (YYYY-MM-DD) yoki yuborilgan sana. */
+  date: string
+  lessonRating: number
+  teacherRating: number
+  understood: boolean
+  comment: string
+  suggestion: string
+  createdAt: string
+}
+
+/** O‘qituvchi tomonidan o‘quvchi haqida har bir darsdan keyin beriladigan feedback. */
+export interface TeacherFeedback {
+  id: string
+  teacherId: string
+  studentId: string
+  courseId: string
+  lessonId: string
+  date: string
+  attendanceScore: number
+  activityScore: number
+  answersScore: number
+  homeworkScore: number
+  participationScore: number
+  overallScore: number
+  strengths: string
+  improvements: string
+  comment: string
+  createdAt: string
 }
 
 export interface Settings {
@@ -165,9 +319,16 @@ export interface AppState {
   topics: Topic[]
   games: GameRecord[]
   exercises: Exercise[]
+  homework: Homework[]
+  homeworkSubmissions: HomeworkSubmission[]
+  schedule: ScheduleSlot[]
+  exams: Exam[]
+  examSubmissions: ExamSubmission[]
+  studentFeedback: StudentFeedback[]
+  teacherFeedback: TeacherFeedback[]
   transactions: Transaction[]
   notifications: AppNotification[]
-  attendance: Record<string, Record<string, 'present' | 'absent' | 'late'>>
+  attendance: Record<string, Record<string, AttendanceStatus>>
   settings: Settings
   currentUserId: string | null
   lastDailyClaim: Record<string, string>

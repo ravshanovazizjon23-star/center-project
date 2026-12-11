@@ -300,6 +300,13 @@ select.input option { background: #101521; color: #f5f7ff; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
+/* ---------- PARENT ROLE THEME (emerald accent) ---------- */
+.parent-theme {
+  --color-flame: #10b981;
+  --accent: #10b981;
+}
+.parent-theme .mars-planet { filter: hue-rotate(110deg) saturate(1.1); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

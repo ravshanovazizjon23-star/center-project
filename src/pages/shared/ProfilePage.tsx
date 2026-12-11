@@ -52,7 +52,7 @@ export default function ProfilePage() {
               <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 badge badge-orange whitespace-nowrap">Level {level}</span>
             </div>
             <h2 className="font-display text-xl font-bold mt-5">{currentUser.name}</h2>
-            <p className="text-xs text-slate-500 mt-1">ID: {currentUser.id} · {currentUser.role === 'student' ? 'O‘quvchi' : currentUser.role === 'teacher' ? 'O‘qituvchi' : 'Administrator'}</p>
+            <p className="text-xs text-slate-500 mt-1">ID: {currentUser.id} · {currentUser.role === 'student' ? 'O‘quvchi' : currentUser.role === 'teacher' ? 'O‘qituvchi' : currentUser.role === 'parent' ? 'Ota-ona' : 'Administrator'}</p>
             <p className="text-[11px] text-slate-600 mt-2">{currentUser.email}</p>
             <div className="divider my-5" />
             <div className="flex justify-center gap-2 flex-wrap">

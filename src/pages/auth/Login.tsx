@@ -1,20 +1,25 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Check, Eye, EyeOff, GraduationCap, LockKeyhole, Orbit, ShieldCheck, Sparkles, UserRound } from 'lucide-react'
+import { ArrowRight, Check, Eye, EyeOff, GraduationCap, LockKeyhole, Orbit, ShieldCheck, Sparkles, UserRound, Users } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/StoreContext'
+import { legacyIdMap } from '../../data/seed'
 import { cx } from '../../lib/utils'
 
 const demos = [
-  { role: 'student', label: 'O‘quvchi', id: '1001', pass: 'mars123', icon: GraduationCap, color: 'text-flame' },
-  { role: 'teacher', label: 'O‘qituvchi', id: '9001', pass: 'teacher123', icon: Sparkles, color: 'text-cyber' },
-  { role: 'admin', label: 'Administrator', id: '9999', pass: 'admin123', icon: ShieldCheck, color: 'text-nebula' },
+  { role: 'student', label: 'O‘quvchi', id: 'stu583', pass: '082378', icon: GraduationCap, color: 'text-flame' },
+  { role: 'teacher', label: 'O‘qituvchi', id: 'tch418', pass: '408765', icon: Sparkles, color: 'text-cyber' },
+  { role: 'admin', label: 'Administrator', id: 'adm204', pass: '590347', icon: ShieldCheck, color: 'text-nebula' },
+  { role: 'parent', label: 'Ota-ona', id: 'par501', pass: '314159', icon: Users, color: 'text-emerald-400' },
 ]
 
 export default function Login() {
   const { login, claimDaily, notify, currentUser } = useStore()
   const navigate = useNavigate()
-  const [id, setId] = useState(localStorage.getItem('mars_remember') ?? '')
+  const [id, setId] = useState(() => {
+    const saved = localStorage.getItem('mars_remember')
+    return saved ? (legacyIdMap[saved] ?? saved) : ''
+  })
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [remember, setRemember] = useState(Boolean(localStorage.getItem('mars_remember')))
@@ -90,10 +95,10 @@ export default function Login() {
 
           <form onSubmit={submit} className="mt-7 space-y-4">
             <div>
-              <label className="field-label">ID raqam</label>
+              <label className="field-label">ID</label>
               <div className="relative">
                 <UserRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={17} />
-                <input className="input pl-11" value={id} onChange={(e) => setId(e.target.value)} placeholder="1001" required autoComplete="username" />
+                <input className="input pl-11" value={id} onChange={(e) => setId(e.target.value)} placeholder="stu583" required autoComplete="username" />
               </div>
             </div>
             <div>

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Award, BarChart3, Bell, BookOpen, CalendarCheck, Coins, Gamepad2, GraduationCap,
-  LayoutDashboard, ListChecks, LogOut, Mail, Menu, Puzzle, Settings, ShieldCheck,
+  Award, BarChart3, Bell, BookOpen, CalendarCheck, ClipboardList, Coins, Gamepad2, GraduationCap,
+  LayoutDashboard, ListChecks, LogOut, Mail, Menu, MessageSquareText, Puzzle, Settings, ShieldCheck,
   ShoppingCart, Sparkles, Trophy, User, Users, X, Zap, type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -20,9 +20,13 @@ const menus: RoleMenus = {
     { to: '/student/courses', label: 'Mening kurslarim', icon: BookOpen },
     { to: '/student/lessons', label: 'Darslar', icon: ListChecks },
     { to: '/student/topics', label: 'Mavzular', icon: GraduationCap },
+    { to: '/student/schedule', label: 'Dars jadvali', icon: CalendarCheck },
     { to: '/student/games', label: 'O‘yinlar', icon: Gamepad2 },
     { to: '/student/exercises', label: 'Mashqlar', icon: Puzzle },
+    { to: '/student/homework', label: 'Uyga vazifa', icon: BookOpen },
+    { to: '/student/exams', label: 'Imtihonlar', icon: ClipboardList },
     { to: '/student/leaderboard', label: 'Reyting', icon: Trophy },
+    { to: '/student/feedback', label: 'Feedback', icon: MessageSquareText },
     { to: '/student/achievements', label: 'Yutuqlar', icon: Award },
     { to: '/student/shop', label: 'Coin shop', icon: ShoppingCart },
     { to: '/student/profile', label: 'Profil', icon: User },
@@ -30,13 +34,18 @@ const menus: RoleMenus = {
   ],
   teacher: [
     { to: '/teacher', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/teacher/students', label: 'Mening o‘quvchilarim', icon: Users },
+    { to: '/teacher/groups', label: 'Guruhlar', icon: Users },
+    { to: '/teacher/students', label: 'Mening o‘quvchilarim', icon: GraduationCap },
     { to: '/teacher/courses', label: 'Kurslar', icon: BookOpen },
     { to: '/teacher/lessons', label: 'Darslar', icon: ListChecks },
     { to: '/teacher/topics', label: 'Mavzular', icon: GraduationCap },
+    { to: '/teacher/schedule', label: 'Dars jadvali', icon: CalendarCheck },
     { to: '/teacher/exercises', label: 'Mashqlar', icon: Puzzle },
+    { to: '/teacher/homework', label: 'Uyga vazifa', icon: BookOpen },
+    { to: '/teacher/exams', label: 'Test va imtihonlar', icon: ClipboardList },
     { to: '/teacher/attendance', label: 'Davomat', icon: CalendarCheck },
     { to: '/teacher/results', label: 'Natijalar', icon: BarChart3 },
+    { to: '/teacher/feedback', label: 'Feedback', icon: MessageSquareText },
     { to: '/teacher/messages', label: 'Xabarlar', icon: Mail },
     { to: '/teacher/profile', label: 'Profil', icon: User },
   ],
@@ -44,20 +53,35 @@ const menus: RoleMenus = {
     { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/admin/students', label: 'Students', icon: GraduationCap },
     { to: '/admin/teachers', label: 'Teachers', icon: Award },
+    { to: '/admin/parents', label: 'Ota-onalar', icon: Users },
     { to: '/admin/groups', label: 'Guruhlar', icon: Users },
+    { to: '/admin/schedule', label: 'Dars jadvali', icon: CalendarCheck },
     { to: '/admin/courses', label: 'Courses', icon: BookOpen },
     { to: '/admin/lessons', label: 'Lessons', icon: ListChecks },
     { to: '/admin/topics', label: 'Topics', icon: ShieldCheck },
     { to: '/admin/games', label: 'Games', icon: Gamepad2 },
     { to: '/admin/exercises', label: 'Exercises', icon: Puzzle },
+    { to: '/admin/homework', label: 'Uyga vazifa', icon: BookOpen },
+    { to: '/admin/feedback', label: 'Feedback', icon: MessageSquareText },
     { to: '/admin/coins', label: 'Coins & Rewards', icon: Coins },
     { to: '/admin/statistics', label: 'Statistics', icon: BarChart3 },
-    { to: '/admin/notifications', label: 'Notifications', icon: Bell },
+    { to: '/admin/notifications', label: 'Xabarlar', icon: Bell },
     { to: '/admin/settings', label: 'Settings', icon: Settings },
+  ],
+  parent: [
+    { to: '/parent', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/parent/schedule', label: 'Dars jadvali', icon: CalendarCheck },
+    { to: '/parent/rating', label: 'Reyting', icon: BarChart3 },
+    { to: '/parent/attendance', label: 'Davomat', icon: ClipboardList },
+    { to: '/parent/homework', label: 'Uyga vazifa', icon: BookOpen },
+    { to: '/parent/feedback', label: 'Teacher feedback', icon: MessageSquareText },
+    { to: '/parent/grades', label: 'Baholar', icon: GraduationCap },
+    { to: '/parent/profile', label: 'Profil', icon: User },
+    { to: '/parent/settings', label: 'Sozlamalar', icon: Settings },
   ],
 }
 
-const roleTitles: Record<Role, string> = { student: 'O‘QUVCHI', teacher: 'O‘QITUVCHI', admin: 'ADMIN' }
+const roleTitles: Record<Role, string> = { student: 'O‘QUVCHI', teacher: 'O‘QITUVCHI', admin: 'ADMIN', parent: 'OTA-ONA' }
 
 function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
   const { settings } = useStore()
@@ -122,7 +146,7 @@ function Topbar({ role, onMenu }: { role: Role; onMenu: () => void }) {
         <h2 className="font-display font-semibold text-base md:text-lg truncate">{current.label}</h2>
       </div>
       <div className="ml-auto flex items-center gap-2 md:gap-3">
-        {role !== 'admin' && currentUser && (
+        {role !== 'admin' && role !== 'parent' && currentUser && (
           <div className="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-white/[.03] border border-white/8">
             <span className="text-xs font-bold text-cyber flex items-center gap-1"><Coins size={14} /> {currentUser.coins}</span>
             <span className="text-xs font-bold text-nebula flex items-center gap-1"><Zap size={14} /> {currentUser.xp}</span>
@@ -164,15 +188,15 @@ function Topbar({ role, onMenu }: { role: Role; onMenu: () => void }) {
         )}
         {currentUser && (
           <button onClick={() => navigate(`/${role}/profile`)} className="flex items-center gap-2.5 ml-1">
-            <Avatar name={currentUser.name} size="sm" color={role === 'admin' ? '#8b5cf6' : role === 'teacher' ? '#22d3ee' : '#ff6b35'} />
+            <Avatar name={currentUser.name} size="sm" color={role === 'admin' ? '#8b5cf6' : role === 'teacher' ? '#22d3ee' : role === 'parent' ? '#10b981' : '#ff6b35'} />
             <div className="hidden sm:block text-left">
               <p className="text-xs font-semibold leading-tight max-w-[110px] truncate">{currentUser.name}</p>
-              <p className="text-[10px] text-slate-500">Level {levelFromXp(currentUser.xp, 100)}</p>
+              <p className="text-[10px] text-slate-500">{role === 'parent' ? 'Ota-ona' : `Level ${levelFromXp(currentUser.xp, 100)}`}</p>
             </div>
           </button>
         )}
       </div>
-      {role !== 'admin' && currentUser && (
+      {role !== 'admin' && role !== 'parent' && currentUser && (
         <div className="hidden xl:block w-28 ml-2">
           <ProgressBar value={xpInLevel} />
           <p className="text-[9px] text-slate-600 mt-1">XP progress</p>
@@ -187,7 +211,7 @@ export function AppLayout({ role }: { role: Role }) {
   const location = useLocation()
 
   return (
-    <div className="relative z-10 flex min-h-screen">
+    <div className={cx('relative z-10 flex min-h-screen', role === 'parent' && 'parent-theme')}>
       <aside className="hidden lg:flex w-[248px] shrink-0 glass-strong border-r border-white/8 sticky top-0 h-screen">
         <div className="w-full"><Sidebar role={role} /></div>
       </aside>

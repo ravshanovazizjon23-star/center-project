@@ -9,16 +9,24 @@ import ProfilePage from './pages/shared/ProfilePage'
 import SettingsPage from './pages/shared/SettingsPage'
 import {
   StudentDashboard, CoursesPage, CourseDetails, LessonsPage, LessonDetails,
-  TopicsPage, GamesHub, ExercisesHub, Leaderboard, AchievementsPage, ShopPage,
+  TopicsPage, GamesHub, ExercisesHub, StudentHomework, StudentSchedule, StudentExams, Leaderboard, AchievementsPage, ShopPage,
 } from './pages/student/StudentPages'
 import {
-  TeacherDashboard, TeacherStudents, StudentProfile, TeacherCourses, TeacherLessons,
-  TeacherTopics, TeacherExercises, Attendance, Results, Messages,
+  TeacherDashboard, TeacherGroups, TeacherStudents, StudentProfile, TeacherCourses, TeacherLessons,
+  TeacherTopics, TeacherExercises, TeacherHomework, TeacherSchedule, TeacherExams, Attendance, Results, Messages,
 } from './pages/teacher/TeacherPages'
 import {
   AdminOverview, AdminStudents, AdminTeachers, AdminGroups, AdminCourses, AdminLessons, AdminTopics,
-  AdminGames, AdminExercises, AdminCoins, AdminStatistics, AdminNotifications, AdminSettings,
+  AdminGames, AdminExercises, AdminHomework, AdminSchedule, AdminCoins, AdminStatistics, AdminNotifications, AdminSettings,
 } from './pages/admin/AdminPages'
+import { StudentFeedbackPage } from './pages/student/StudentFeedback'
+import { TeacherFeedbackPage } from './pages/teacher/TeacherFeedback'
+import { AdminFeedback } from './pages/admin/AdminFeedback'
+import { AdminParents } from './pages/admin/AdminParents'
+import {
+  ParentDashboard, ParentSchedule, ParentRating, ParentAttendance, ParentHomework,
+  ParentTeacherFeedback, ParentGrades,
+} from './pages/parent/ParentPages'
 
 function RequireRole({ role, children }: { role: Role; children: React.ReactNode }) {
   const { currentUser } = useStore()
@@ -60,24 +68,33 @@ export default function App() {
               <Route path="games" element={<GamesHub />} />
               <Route path="games/:id" element={<GamesHub />} />
               <Route path="exercises" element={<ExercisesHub />} />
+              <Route path="homework" element={<StudentHomework />} />
+              <Route path="schedule" element={<StudentSchedule />} />
+              <Route path="exams" element={<StudentExams />} />
               <Route path="leaderboard" element={<Leaderboard />} />
               <Route path="achievements" element={<AchievementsPage />} />
               <Route path="shop" element={<ShopPage />} />
+              <Route path="feedback" element={<StudentFeedbackPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
 
             <Route path="/teacher" element={<RequireRole role="teacher"><AppLayout role="teacher" /></RequireRole>}>
               <Route index element={<TeacherDashboard />} />
+              <Route path="groups" element={<TeacherGroups />} />
               <Route path="students" element={<TeacherStudents />} />
               <Route path="students/:id" element={<StudentProfile />} />
               <Route path="courses" element={<TeacherCourses />} />
               <Route path="lessons" element={<TeacherLessons />} />
               <Route path="topics" element={<TeacherTopics />} />
               <Route path="exercises" element={<TeacherExercises />} />
+              <Route path="homework" element={<TeacherHomework />} />
+              <Route path="schedule" element={<TeacherSchedule />} />
+              <Route path="exams" element={<TeacherExams />} />
               <Route path="attendance" element={<Attendance />} />
               <Route path="results" element={<Results />} />
               <Route path="messages" element={<Messages />} />
+              <Route path="feedback" element={<TeacherFeedbackPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
 
@@ -91,10 +108,27 @@ export default function App() {
               <Route path="topics" element={<AdminTopics />} />
               <Route path="games" element={<AdminGames />} />
               <Route path="exercises" element={<AdminExercises />} />
+              <Route path="homework" element={<AdminHomework />} />
+              <Route path="schedule" element={<AdminSchedule />} />
               <Route path="coins" element={<AdminCoins />} />
               <Route path="statistics" element={<AdminStatistics />} />
+              <Route path="feedback" element={<AdminFeedback />} />
+              <Route path="parents" element={<AdminParents />} />
               <Route path="notifications" element={<AdminNotifications />} />
               <Route path="settings" element={<AdminSettings />} />
+              <Route path="profile" element={<ProfilePage />} />
+            </Route>
+
+            <Route path="/parent" element={<RequireRole role="parent"><AppLayout role="parent" /></RequireRole>}>
+              <Route index element={<ParentDashboard />} />
+              <Route path="schedule" element={<ParentSchedule />} />
+              <Route path="rating" element={<ParentRating />} />
+              <Route path="attendance" element={<ParentAttendance />} />
+              <Route path="homework" element={<ParentHomework />} />
+              <Route path="feedback" element={<ParentTeacherFeedback />} />
+              <Route path="grades" element={<ParentGrades />} />
+              <Route path="profile" element={<ProfilePage />} />
+              <Route path="settings" element={<SettingsPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/login" replace />} />
